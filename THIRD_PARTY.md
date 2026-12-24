@@ -13,6 +13,7 @@ The MIT licence in `LICENSE` covers the code in this repository. None of the ite
 | GRAIL GRGM1200A gravity model (copy in [llnl/SSAPy-Data](https://github.com/llnl/SSAPy-Data)) | the Moon's seas and summits | NASA mission data, from the PDS |
 | MGS MOLA height model, MGS TES albedo, Viking colour mosaic | Mars | NASA mission data, via USGS Astrogeology |
 | New Horizons height models and mosaics (Schenk et al. 2018) | Pluto and Charon | NASA mission data, via USGS Astrogeology |
+| MESSENGER stereo height model and MDIS colour mosaic | Mercury | NASA mission data, via USGS Astrogeology |
 | [IAU Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov) | names | IAU / USGS |
 
 The terms of the individual data products have not been checked one by one. Credit the sources as each sheet

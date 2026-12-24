@@ -1,0 +1,27 @@
+.layer-names text,.layer-more text,.layer-marks text{paint-order:stroke;stroke:#fbf8f0;stroke-width:2.8px;stroke-opacity:.75;stroke-linejoin:round}
+.layer-names text.area{font:600 24px 'EB Garamond';letter-spacing:.26em;fill:#2f2016}
+.layer-names text.region{font:600 15px 'EB Garamond';letter-spacing:.2em;fill:#3b2716}
+.layer-names text.mount{font:700 12.5px Lato}
+.layer-names text.crater.g0{font:400 15.5px Lato}
+.layer-names text.crater.g1{font:400 13px Lato}
+.layer-names text.crater.g2{font:400 11px Lato;fill:#2f2a24}
+.layer-names text.line{font:italic 400 13px 'EB Garamond';letter-spacing:.04em;fill:#4a2410}
+.layer-names text.line.g0{font-size:16px}
+.layer-names text.spot{font:italic 400 12px 'EB Garamond';fill:#5a3a12}
+.layer-names text .sub,.layer-marks text .sub{font:400 10.5px Lato}
+.layer-more text{font:400 10px Lato}
+.layer-more text.line,.layer-more text.spot{font:italic 400 11.5px 'EB Garamond';fill:#4a2410}
+.layer-marks text.sitename{font:700 12.5px Lato;fill:#8e1b23}
+.layer-marks text.height{font:400 11px Lato}
+.layer-marks text .sub{fill:#4a2d2d}
+.site{fill:none;stroke:#a4232b;stroke-width:2}
+.cross{stroke:#8e1b23;stroke-width:1.8;fill:none}
+.cfig{font-size:8.5px;fill:#6d3b30!important;paint-order:stroke;stroke:#f6eede;stroke-width:2.2px;stroke-opacity:.55;opacity:.75}
+.deg{font-size:12px}
+.deg.eq{font-size:10px;fill:#3f5f73!important;paint-order:stroke;stroke:#fbf8f0;stroke-width:2.5px;stroke-opacity:.6}
+.title{font:600 62px 'EB Garamond'!important;letter-spacing:.5em}
+.subtitle{font:italic 400 28px 'EB Garamond'!important}
+.subtitle.small{font-size:24px!important}
+.note{font-size:14px}
+.keyhead{font:700 14px Lato!important}
+.credit{font-size:12px;fill:#555!important}

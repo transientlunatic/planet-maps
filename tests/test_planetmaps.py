@@ -9,7 +9,9 @@ import rasterio
 import shapefile
 
 from planetmaps import assets, cli, worlds
+from planetmaps.grids import extremes, west_edge
 from planetmaps.projection import Disc, Stereographic, TransverseMercator
+from planetmaps.sheets import disc as disc_sheet
 from planetmaps.sheets import recipe, summits
 
 ROOT = Path(__file__).parent.parent
@@ -17,7 +19,7 @@ ROOT = Path(__file__).parent.parent
 
 def test_every_sheet_has_a_recipe_and_its_data():
     known = worlds.sheets()
-    assert set(known) == {"moon-apennines", "moon-near-side", "moon-seas", "moon-mountains", "mars", "pluto"}
+    assert set(known) == {"moon-apennines", "moon-near-side", "moon-seas", "moon-mountains", "mars", "mercury", "pluto"}
     for world, sheet in known.values():
         assert hasattr(recipe(sheet["recipe"]), "build")
         assert all(spec["url"].startswith("https://") for spec in world["data"].values())
@@ -64,6 +66,29 @@ def test_prominence_of_two_hills():
     assert drop[2, 6] == 4  # the second: 7, less the col at 3
 
 
+@pytest.mark.parametrize("lon_0, west", [(180, 0), (0, -180)])
+def test_where_a_mosaic_starts_is_read_from_the_file(tmp_path, lon_0, west):
+    # MESSENGER's heights are centred on 180 and its images on 0: assuming one turned Mercury half way round
+    radius = 2439400
+    half = np.pi * radius
+    path = tmp_path / "mosaic.tif"
+    z = np.zeros((4, 8), np.int16)
+    z[1, 1] = -7
+    with rasterio.open(path, "w", driver="GTiff", width=8, height=4, count=1, dtype="int16",
+                       crs=f"+proj=eqc +lon_0={lon_0} +R={radius} +units=m +no_defs",
+                       transform=rasterio.transform.from_bounds(-half, -half / 2, half, half / 2, 8, 4)) as d:
+        d.write(z, 1)
+    assert west_edge(path) == west
+    assert extremes(path, gain=0.5)["low"] == [-3.5, west + 67.5, 22.5]
+
+
+def test_features_listed_twice_are_kept_once():
+    record = dict(name="Lange", kind="Crater", lat=6.3, lon=179.5)
+    again = dict(record, lat=6.4, lon=-179.9)  # the same place, the other side of 180
+    elsewhere = dict(record, lat=-40.0)
+    assert disc_sheet.unique([record, again, elsewhere]) == [record, elsewhere]
+
+
 @pytest.fixture
 def small_world(tmp_path, monkeypatch):
     """A made-up world with its data already in the cache, so that nothing large is downloaded."""
@@ -102,8 +127,8 @@ def small_world(tmp_path, monkeypatch):
 def test_a_new_world_from_settings_alone(small_world, tmp_path):
     """Draw it, print it and open the interactive page (needs the network for d3 and the fonts)."""
     out = tmp_path / "out"
-    cli.build(cli.parser().parse_args(["build", "--world", str(small_world), "mercury", "-o", str(out)]))
+    cli.build(cli.parser().parse_args(["build", "--world", str(small_world), "new-world", "-o", str(out)]))
     for suffix in ("html", "png", "pdf"):
-        assert (out / f"mercury-two-hemispheres.{suffix}").stat().st_size > 10_000
-    sheet = json.loads((out / "work/mercury/sheet.json").read_text())
+        assert (out / f"new-world-two-hemispheres.{suffix}").stat().st_size > 10_000
+    sheet = json.loads((out / "work/new-world/sheet.json").read_text())
     assert [f["name"] for disc in sheet["discs"] for f in disc["features"]] == ["Deep Hole", "Big Plain"]

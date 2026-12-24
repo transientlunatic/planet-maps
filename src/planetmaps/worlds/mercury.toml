@@ -1,0 +1,61 @@
+# Mercury.  Heights are from a sphere of radius 2439.4 km, that of the MESSENGER mosaics.
+# Checked against NASA's published extremes: +4.48 km, and -5.38 km on the floor of Rachmaninoff.
+name = "Mercury"
+radius_km = 2439.4
+
+[data.dem]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif"
+bytes = 530906784
+[data.image]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m.tif"
+bytes = 796539539
+[data.names]
+url = "https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/MERCURY_nomenclature_center_pts.zip"
+
+[grid]
+pixels_per_degree = 16  # the mosaics are block-averaged to this before drawing
+gain = 0.5              # file units to metres
+
+[rays]  # ground brighter than its surroundings, from the 750 nm band
+label = "Bright rays and fresh ground"
+band = 2
+surround_degrees = 7
+threshold = 22
+range = 90
+strength = 0.75
+
+[[sheet]]
+id = "mercury"
+recipe = "disc"
+file = "mercury-two-hemispheres"
+title = "Mercury in two hemispheres"
+
+[disc]
+title = "MERCURY"
+subtitle = "The whole planet in two hemispheres"
+credit = "Heights: MESSENGER stereo (USGS 665 m mosaic). Bright ground: MESSENGER MDIS, 750 nm. Names: IAU Gazetteer. Data via USGS Astrogeology and NASA."
+datum = "Equatorial stereographic. Heights in metres from a sphere of radius 2439.4 km, shown ×4.5 in the shading. Contours every 1000 m"
+size = 1700    # CSS pixels across a disc
+raster = 3400
+exaggeration = 4.5
+breaks = [-5400, -3000, -2000, -1200, -600, 0, 600, 1200, 1800, 2600, 3500, 4500]
+levels = [-5000, -4000, -3000, -2000, -1000, 0, 1000, 2000, 3000, 4000]
+# 0 and 180 put the Caloris basin near the middle of a disc
+discs = [{ lon = 0, label = "Centred on 0°" }, { lon = 180, label = "Centred on 180°, the Caloris side" }]
+sites = [
+  { name = "MESSENGER", note = "impact, 2015", lat = 54.44, lon = -149.88 },
+  { name = "Hun Kal", note = "fixes longitude: 20° W", lat = -0.46, lon = -20.01, mark = "cross" },
+]
+
+[disc.palettes]  # the first is printed first; "stone" is near the planet's own colour, "hill" the Mappa Scotlan ramp
+stone = ["#787d86", "#8b8e94", "#9fa0a2", "#b3b1ae", "#c6c2bb", "#d9d3c8", "#e1d8c9", "#dfd0ba", "#cfbca2", "#baa389", "#9f866d", "#806752"]
+hill = ["#7f9880", "#93a68c", "#aebfa2", "#c3d0b0", "#d8ddc1", "#ebe5d1", "#e6d8c4", "#d7c3aa", "#c3a88b", "#aa8a69", "#8c6a4b", "#6b4c34"]
+
+[disc.lettering]
+first = ["Pantheon Fossae", "Rachmaninoff", "Rembrandt", "Beethoven", "Tolstoj", "Kuiper", "Hokusai", "Debussy"]
+notes = { "Pantheon Fossae" = "“the spider”" }
+[disc.lettering.areas]  # name = type size
+"Caloris Planitia" = 34
+"Borealis Planitia" = 30
+"Sobkou Planitia" = 21
+"Budh Planitia" = 19
