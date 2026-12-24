@@ -1,0 +1,37 @@
+.layer-names text{paint-order:stroke;stroke:#fbf8f0;stroke-width:2.6px;stroke-opacity:.75;stroke-linejoin:round}
+.layer-names text.sea{font:italic 400 29px 'EB Garamond';letter-spacing:.34em;fill:#2d5870;stroke:none}
+.layer-names text.sea.small{font-size:20px}
+.layer-names text.range{font:600 27px 'EB Garamond';letter-spacing:.38em;fill:#3b2716}
+.layer-names text.range.small{font-size:19px}
+.layer-names text.range.arc{font-size:19px;letter-spacing:.08em}
+.layer-names text.lake{font:italic 400 15px 'EB Garamond';letter-spacing:.08em;fill:#23485f}
+.layer-names text.crater{font:400 13px Lato}
+.layer-names text.crater.big{font:700 17px Lato;letter-spacing:.04em}
+.layer-names text.crater.tiny{font-size:10.5px}
+.layer-names text.line{font:italic 400 12px Lato;fill:#4a2f1c}
+.layer-names text.mons{font:700 12px Lato}
+.layer-names text .sub{font:400 10.5px Lato}
+.layer-names text.height{font:400 11px Lato}
+.layer-names text.sitename{font:700 14px Lato;fill:#8e1b23}
+.layer-more text{paint-order:stroke;stroke:#fbf8f0;stroke-width:2.4px;stroke-opacity:.7;font:400 11px Lato}
+.layer-more text.lake{font:italic 400 13px 'EB Garamond';fill:#23485f}
+.layer-more text.range{font:600 12px 'EB Garamond';letter-spacing:.2em}
+.layer-sites text{font:700 12.5px Lato;fill:#8e1b23;paint-order:stroke;stroke:#fbf8f0;stroke-width:2.6px;stroke-opacity:.8}
+.cfig{font-size:9.5px;fill:#6b4020!important;paint-order:stroke;stroke:#f1ecdf;stroke-width:3px;stroke-linejoin:round}
+.deg.eq{font-size:10px;fill:#3f5f73!important;paint-order:stroke;stroke:#fbf8f0;stroke-width:2.5px;stroke-opacity:.6}
+.layer-summits text.ridge{font-family:'EB Garamond';font-weight:600;letter-spacing:.1em;fill:#2e1a0c;stroke-width:3.5px}
+.leader{stroke:#1d1a17;opacity:.75}
+.layer-names text.sea.quiet{fill-opacity:.7}
+.layer-summits text{fill:#1d1a17;paint-order:stroke;stroke:#fbf8f0;stroke-opacity:.8;stroke-linejoin:round;font-family:Lato}
+.layer-summits text.named{font-weight:700}
+.top{fill:#fff;stroke:#1d1a17}
+.site{fill:none;stroke:#a4232b;stroke-width:2}
+.grid{stroke:#2b7fae;stroke-width:.65;opacity:.6}
+.gridno{font-size:11px;fill:#1f6288!important}
+.deg{font-size:12px}
+.title{font:600 62px 'EB Garamond'!important;letter-spacing:.3em}
+.subtitle{font:italic 400 28px 'EB Garamond'!important}
+.sheetno{font:400 28px 'EB Garamond'!important}
+.note{font-size:14px}
+.keyhead{font:700 14px Lato!important}
+.credit{font-size:12px;fill:#555!important}

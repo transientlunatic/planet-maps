@@ -1,0 +1,81 @@
+# Mars.  Heights are above the areoid; the radius is the sphere of the MOLA mosaic (IAU 2000 equatorial).
+name = "Mars"
+radius_km = 3396.19
+
+[data.dem]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mars_MGS_MOLA_DEM_mosaic_global_463m.tif"
+bytes = 2125771142
+[data.albedo]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mars_MGS_TES_Albedo_mosaic_global_7410m.tif"
+bytes = 16600981
+[data.colour]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mars_Viking_ClrMosaic_global_925m.tif"
+bytes = 797888177
+[data.names]
+url = "https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/MARS_nomenclature_center_pts.zip"
+
+[[sheet]]
+id = "mars"
+recipe = "mars"
+file = "mars-two-hemispheres"
+title = "Mars in two hemispheres"
+
+[hemispheres]
+west = -90  # central meridian
+east = 90
+
+[tints]
+breaks = [-8200, -5000, -3500, -2500, -1500, -500, 500, 1500, 3000, 5000, 8000, 12000, 21300]
+[tints.palettes]  # "hill" is the Mappa Scotlan ramp stretched over Mars; "rust" is the one printed
+hill = ["#93a68c", "#aebfa2", "#c3d0b0", "#d3d9c0", "#e6e2d0", "#e4dbce", "#d6c9bb",
+        "#c2ae9b", "#ab9178", "#93745a", "#7b5b42", "#664731", "#4c3326"]
+rust = ["#a8aa9c", "#bdbaa4", "#d2c6a8", "#e2d0ab", "#ecd5ac", "#ebc897", "#e2b381",
+        "#d49b6b", "#c28357", "#aa6946", "#8d5238", "#72402e", "#532d22"]
+
+[contours]
+levels = [-8000, -7000, -6000, -5000, -4000, -3000, -2000, -1000, 0, 1000, 2000, 3000, 4000, 5000, 6000,
+          7000, 8000, 12000, 16000, 20000]
+
+[summits]  # great volcanoes: lat, east longitude
+"Olympus Mons" = [18.65, -133.8]
+"Ascraeus Mons" = [11.92, -104.08]
+"Pavonis Mons" = [1.48, -112.96]
+"Arsia Mons" = [-8.26, -120.09]
+"Elysium Mons" = [25.02, 147.21]
+"Alba Mons" = [40.47, -109.6]
+
+[features]
+# name, year, lat, east longitude
+sites = [
+  ["Mars 3", 1971, -45.0, -158.0], ["Viking 1", 1976, 22.27, -47.95], ["Viking 2", 1976, 47.64, 134.29],
+  ["Pathfinder", 1997, 19.10, -33.22], ["Spirit", 2004, -14.57, 175.47], ["Opportunity", 2004, -1.95, -5.53],
+  ["Phoenix", 2008, 68.22, -125.75], ["Curiosity", 2012, -4.59, 137.44], ["InSight", 2018, 4.50, 135.62],
+  ["Perseverance", 2021, 18.44, 77.45], ["Zhurong", 2021, 25.07, 109.93],
+]
+curves = [
+  { side = "west", text = "VALLES MARINERIS", cls = "range", pts = [[-93, -15.5], [-82, -18], [-70, -19], [-58, -19], [-46, -16.5]] },
+]
+
+[lettering]  # printed names: large features only; the rest are on the "More names" layer
+mounts = ["Olympus Mons", "Ascraeus Mons", "Pavonis Mons", "Arsia Mons", "Elysium Mons", "Alba Mons"]
+craters = ["Huygens", "Schiaparelli", "Cassini", "Lowell", "Antoniadi", "Newton", "Lyot", "Gale", "Jezero", "Gusev", "Holden"]
+[lettering.areas]  # name = type size
+"Arcadia Planitia" = 24
+"Amazonis Planitia" = 26
+"Acidalia Planitia" = 28
+"Chryse Planitia" = 24
+"Utopia Planitia" = 30
+"Elysium Planitia" = 22
+"Isidis Planitia" = 19
+"Hellas Planitia" = 30
+"Argyre Planitia" = 19
+"Planum Boreum" = 18
+"Planum Australe" = 18
+"Solis Planum" = 17
+"Syrtis Major Planum" = 17
+"Arabia Terra" = 30
+"Noachis Terra" = 28
+"Terra Sirenum" = 28
+"Terra Cimmeria" = 28
+"Tyrrhena Terra" = 22
+"Terra Sabaea" = 24

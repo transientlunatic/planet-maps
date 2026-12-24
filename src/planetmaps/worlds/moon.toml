@@ -1,0 +1,94 @@
+# The Moon.  Heights are from a sphere of this radius unless a sheet says otherwise.
+name = "Moon"
+radius_km = 1737.4
+
+[data.dem]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif"
+bytes = 8494203833
+[data.wac]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Lunar_LRO_LROC-WAC_Mosaic_global_100m_June2013.tif"
+bytes = 5959263751
+[data.names]
+url = "https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/MOON_nomenclature_center_pts.zip"
+[data.gravity]  # GRAIL GRGM1200A, a copy of the PDS file
+url = "https://raw.githubusercontent.com/llnl/SSAPy-Data/787e7272c52287c10fb6e844cdad85ebe15f711d/src/ssapy_data/data/ssapy/gggrx_1200a_sha.tab"
+bytes = 88059844
+
+[[sheet]]
+id = "moon-apennines"
+recipe = "apennines"
+file = "moon-sheet-1-apennines"
+title = "Moon sheet 1"
+
+[[sheet]]
+id = "moon-near-side"
+recipe = "nearside"
+file = "moon-near-side"
+title = "Moon: the near side"
+
+[[sheet]]
+id = "moon-seas"
+recipe = "nearside"
+file = "moon-near-side-gravity-sea"
+title = "Moon: the near side with a gravity sea level"
+gravity = true
+level = -1250  # sea level, metres from the equipotential
+
+[[sheet]]
+id = "moon-mountains"
+recipe = "nearside"
+file = "moon-near-side-mountains"
+title = "Moon: mountains of the near side"
+gravity = true
+mountains = true
+
+# ---- the near-side sheets ----
+[near_side]
+famous = ["Copernicus", "Kepler", "Aristarchus", "Tycho", "Plato", "Aristoteles", "Eratosthenes",
+          "Archimedes", "Theophilus", "Gassendi", "Proclus", "Grimaldi", "Clavius", "Ptolemaeus",
+          "Langrenus", "Petavius", "Schickard"]
+ranges = ["Montes Apenninus", "Montes Alpes", "Montes Caucasus", "Montes Jura", "Montes Taurus", "Montes Carpatus"]
+# ranges lettered along their high ground on the mountain sheet
+range_names = ["Montes Apenninus", "Montes Alpes", "Montes Caucasus", "Montes Jura", "Montes Taurus",
+               "Montes Carpatus", "Montes Haemus", "Montes Pyrenaeus", "Montes Riphaeus",
+               "Montes Cordillera", "Montes Rook", "Montes Agricola"]
+apennine_arc = [[-12.5, 12.5], [-6, 15], [-1, 17.3], [3, 21], [6, 25.5]]
+# name, lat, lon (LROC 2016 coordinates; Luna 2 and 9 are less certain)
+sites = [
+  ["Apollo 11", 0.67416, 23.47314], ["Apollo 12", -3.0128, -23.4219], ["Apollo 14", -3.64589, -17.47194],
+  ["Apollo 15", 26.13239, 3.6333], ["Apollo 16", -8.9734, 15.5011], ["Apollo 17", 20.1911, 30.7723],
+  ["Luna 9", 7.08, -64.37], ["Luna 16", -0.5137, 56.3638], ["Luna 17", 38.23764, -35.00163],
+  ["Luna 24", 12.7142, 62.2129], ["Chang’e 3", 44.1214, -19.5117], ["Chang’e 5", 43.06, -51.92],
+]
+
+[near_side.lettering]
+big_craters = ["Copernicus", "Tycho", "Kepler", "Aristarchus", "Plato"]
+first_summits = ["Mons Huygens", "Mons Hadley", "Mons Bradley", "Mons Hadley Delta", "Mons Ampere"]
+[near_side.lettering.by_hand]  # offset from the mark to the label, screen pixels, and its anchor
+"Mons Hadley" = [62, 14, "start"]
+"Mons Hadley Delta" = [66, 38, "start"]
+"Mons Bradley" = [34, 56, "middle"]
+"Mons Huygens" = [22, 80, "middle"]
+"Mons Ampere" = [-30, 86, "end"]
+"Mons Wolff" = [-52, 15, "end"]
+
+# ---- sheet 1, the Apennines and Apollo 15 ----
+[apennines]
+x_km = [-350.0, 350.0]     # from the central meridian
+y_km = [362.0, 1032.0]     # north of the equator
+km_per_pixel = 0.175
+map_width = 2000           # CSS pixels
+window = [-16, 10.5, 16, 34.5]  # west, south, east, north of the data read
+sites = [
+  { name = "Apollo 15", sub = "30 July 1971", lon = 3.6339, lat = 26.1322 },
+  { name = "Luna 2 impact", sub = "1959, approximate", lon = 0.0, lat = 29.1 },
+]
+# hand-placed paths for names of areas and ranges (lon, lat)
+curves = [
+  { text = "MONTES APENNINUS", cls = "range", pts = [[-7.6, 17.2], [-4.2, 18.2], [-1.4, 19.7], [1.2, 21.9], [2.9, 23.9]] },
+  { text = "MONTES HAEMUS", cls = "range small", pts = [[7.0, 15.6], [9.5, 17.1], [11.6, 18.9]] },
+  { text = "MARE IMBRIUM", cls = "sea", pts = [[-10.8, 29.2], [-8.0, 27.9], [-4.6, 27.6]] },
+  { text = "MARE SERENITATIS", cls = "sea", pts = [[5.6, 29.4], [8.3, 27.0], [11.3, 26.0]] },
+  { text = "MARE VAPORUM", cls = "sea", pts = [[1.6, 13.3], [4.1, 13.8], [6.8, 13.4]] },
+  { text = "SINUS AESTUUM", cls = "sea small", pts = [[-10.8, 12.9], [-8.4, 13.3], [-6.0, 12.8]] },
+]

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "planetmaps"
+dynamic = ["version"]
+description = "Hill-map style maps of the Moon, Mars, Pluto and other worlds"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Daniel Williams" }]
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = ["Private :: Do Not Upload"]
+dependencies = [
+    "contourpy",
+    "numpy>=1.26",
+    "pillow",
+    "playwright",
+    "pyshp",
+    "rasterio",
+    "scipy",
+    "shapely>=2",
+]
+
+[project.optional-dependencies]
+gravity = ["pyshtools"]                          # "The Moon with seas"
+mountains = ["planetmaps[gravity]", "numba"]     # summits and their drop
+all = ["planetmaps[mountains]"]
+test = ["pytest"]
+
+[project.scripts]
+planetmaps = "planetmaps.cli:main"
+
+[tool.hatch.version]
+path = "src/planetmaps/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/planetmaps"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 140
+
+[tool.ruff.lint]
+select = ["F", "E9"]
