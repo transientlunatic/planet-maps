@@ -1,0 +1,9 @@
+body{margin:0;background:#e9e5da;font:14px Lato,sans-serif}
+#bar{position:fixed;top:0;left:0;right:0;display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+ padding:8px 14px;background:#fbf8f0;border-bottom:1px solid #999;z-index:2}
+#readout{margin-left:auto;font-variant-numeric:tabular-nums}
+svg{display:block;text-rendering:geometricPrecision}
+#bar+svg{margin-top:40px}
+svg text{fill:#1d1a17;font-family:Lato,sans-serif}
+.peak{fill:#1d1a17;stroke:#fbf8f0;stroke-width:.8}
+.key{font-size:13px}

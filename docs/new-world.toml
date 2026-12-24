@@ -1,0 +1,35 @@
+# A world needs only a file like this one.  Draw it with
+#     planetmaps build --world docs/new-world.toml mercury
+# This example is Mercury, from the MESSENGER height model.  It draws, but it is a first pass to show
+# the method: the colours, levels and lettering have not been tuned, nor its heights checked.
+name = "Mercury"
+radius_km = 2439.4
+
+[data.dem]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif"
+[data.names]
+url = "https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/MERCURY_nomenclature_center_pts.zip"
+
+[grid]
+west = -180             # longitude of the mosaic's first column
+pixels_per_degree = 16  # it is block-averaged to this before drawing
+gain = 0.5              # file units to metres
+
+[[sheet]]
+id = "mercury"
+recipe = "disc"
+file = "mercury-two-hemispheres"
+title = "Mercury in two hemispheres"
+
+[disc]
+title = "MERCURY"
+subtitle = "The whole planet in two hemispheres"
+credit = "Heights: MESSENGER. Names: IAU Gazetteer. Data via USGS Astrogeology and NASA."
+size = 1700             # CSS pixels across a disc
+raster = 3400
+exaggeration = 3.0      # of heights, for shading only
+smallest_named_km = 80
+breaks = [-5500, -3500, -2500, -1500, -750, 0, 750, 1500, 2500, 3500, 4500]
+colours = ["#93a68c", "#aebfa2", "#c3d0b0", "#d3d9c0", "#e6e2d0", "#e4dbce", "#d6c9bb", "#c2ae9b", "#ab9178", "#93745a", "#7b5b42"]
+levels = [-4000, -3000, -2000, -1000, 0, 1000, 2000, 3000, 4000]
+discs = [{ lon = -90, label = "Western hemisphere" }, { lon = 90, label = "Eastern hemisphere" }]

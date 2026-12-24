@@ -1,0 +1,78 @@
+# Pluto and Charon.  Heights are from the spheres the DEMs are measured from.
+name = "Pluto"
+
+[data.pluto_dem]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Pluto_NewHorizons_Global_DEM_300m_Jul2017_16bit.tif"
+bytes = 619512743
+[data.pluto_image]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif"
+bytes = 309806463
+[data.charon_dem]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Charon_NewHorizons_Global_DEM_300m_Jul2017_16bit.tif"
+bytes = 161176369
+[data.charon_image]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif"
+bytes = 80613890
+[data.pluto_names]
+url = "https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/PLUTO_nomenclature_center_pts.zip"
+[data.charon_names]
+url = "https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/CHARON_nomenclature_center_pts.zip"
+
+[[sheet]]
+id = "pluto"
+recipe = "pluto"
+file = "pluto-and-charon"
+title = "Pluto and Charon"
+
+# where a very large feature is lettered, if not at its gazetteer centre (lat, east lon)
+[place]
+"Tombaugh Regio" = [4, 204]
+"Belton Regio" = [-7, 101]
+"Sputnik Planitia" = [21, 176]
+
+[discs]  # size in CSS pixels, raster in pixels
+main = { body = "pluto", lat0 = 25, lon0 = 180, D = 2000, N = 3400 }
+far = { body = "pluto", lat0 = 25, lon0 = 0, D = 720, N = 1300 }
+charon = { body = "charon", lat0 = 25, lon0 = 0, D = 1020, N = 1800 }  # D is to the main disc's scale
+
+[bodies.pluto]
+radius_km = 1188.3
+west = 0           # longitude of the first column of its mosaics
+breaks = [-4100, -3000, -2500, -2000, -1500, -1000, -500, 0, 500, 1000, 1500, 2000, 3000, 4500, 6300]
+colours = ["#86a0b0", "#a2bac4", "#bfd2d4", "#d6e2dc", "#e8ebdd", "#f2ecd5", "#f4e3c1", "#eed3a8",
+           "#e2bc8f", "#d1a17b", "#bc856a", "#a26a5c", "#824d4e", "#603540", "#412335"]
+levels = [-3000, -2000, -1000, 0, 1000, 2000, 3000, 4000, 5000, 6000]
+# Parts of the public height model that are blur or noise rather than terrain, traced by eye from
+# hill-shaded views of it, in pixels of a `width` x width/2 copy of the global grid.  Longitude 0
+# is both x = 0 and x = width, so outlines that meet there must do so at the same y.
+[bodies.pluto.doubtful]
+width = 2880
+outlines = [
+  [[0, 166], [113, 175], [240, 193], [333, 228], [413, 285], [467, 338], [510, 391],
+   [556, 458], [575, 500], [575, 580], [0, 580]],                       # smooth blobs, west wing
+  [[2115, 570], [2118, 505], [2165, 398], [2211, 331], [2271, 281], [2365, 231],
+   [2466, 188], [2566, 158], [2687, 146], [2780, 153], [2880, 166], [2880, 570]],  # east wing
+  [[905, 1042], [1050, 1038], [1190, 1024], [1275, 1003], [1310, 1000], [1400, 988],
+   [1510, 938], [1650, 878], [1770, 818], [1850, 760], [1865, 695], [1910, 640], [1985, 590],
+   [2093, 552], [2120, 560], [2000, 720], [1700, 960], [1340, 1180], [905, 1180]],  # southern edge noise
+]
+
+[bodies.charon]
+radius_km = 606.0
+west = -180
+breaks = [-14200, -8000, -5000, -3000, -2000, -1000, 0, 1000, 2000, 3000, 5000, 7000]
+colours = ["#6f8191", "#8c9ca8", "#a9b6bb", "#c2cbc9", "#d6dad2", "#e6e4d8",
+           "#e6ddd0", "#d8c8ba", "#c3ada2", "#a89089", "#86706f", "#635258"]
+levels = [-12000, -10000, -8000, -6000, -4000, -2000, 0, 2000, 4000, 6000]
+[bodies.charon.doubtful]
+width = 2000
+outlines = [
+  [[0, 100], [120, 116], [200, 168], [300, 258], [365, 320], [430, 405], [0, 405]],
+  [[2000, 95], [1800, 103], [1700, 123], [1600, 188], [1540, 258], [1500, 318], [1430, 358],
+   [1390, 373], [1330, 388], [1270, 448], [1200, 518], [1100, 598], [1000, 663],
+   [900, 700], [870, 760], [2000, 760]],
+]
+
+# unnamed summits without a figure: Elcano's highest pixels are in the rough southern edge of the model
+[summits]
+no_figure = ["Elcano Montes"]
