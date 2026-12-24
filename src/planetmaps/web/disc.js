@@ -135,7 +135,7 @@
   const kx = 40 + nb * BW + 90, sites = S.discs.flatMap(d => d.sites);
   let row = 0;
   const key = (draw, label) => keyRow(svg, kx, ky + 4 + 26 * row++, draw, label);
-  if (sites.some(s => s.mark === "site")) key(g => siteMark(g, 17), "Where a spacecraft came down");
+  if (sites.some(s => s.mark === "site")) key(g => siteMark(g, 17), "Landing site");
   if (sites.some(s => s.mark === "cross")) key(g => g.append("path").attr("d", "M11,0H23M17,-6V6").attr("class", "cross"), "Reference point");
   key(g => g.append("path").attr("class", "peak").attr("d", "M17,-7l6,11h-12z"), "Highest point; a dot marks the lowest");
   if (S.rays) key(g => g.append("rect").attr("width", 34).attr("y", -9).attr("height", 18).attr("fill", "#f7f6f2").attr("stroke", "#888"), S.rays);

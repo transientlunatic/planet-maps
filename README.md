@@ -11,7 +11,7 @@ self-contained interactive page drawn with D3.
 | `moon-seas` | "The Moon with seas": water lying level with the Moon's own gravity, with a level slider |
 | `moon-mountains` | Summits marked by their drop (topographic prominence) |
 | `mars` | Mars in two hemispheres, in rust and in hill-map colours |
-| `mercury` | Mercury in two hemispheres, with its bright rays, in hill-map and stone colours |
+| `mercury` | Mercury in two hemispheres, with its bright rays, in stone and hill-map colours |
 | `pluto` | Pluto and Charon, saying plainly where New Horizons did not measure heights |
 
 ## Making them

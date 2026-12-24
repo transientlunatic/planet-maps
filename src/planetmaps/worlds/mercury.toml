@@ -47,9 +47,9 @@ sites = [
   { name = "Hun Kal", note = "fixes longitude: 20° W", lat = -0.46, lon = -20.01, mark = "cross" },
 ]
 
-[disc.palettes]  # the first is printed first; "hill" is the Mappa Scotlan ramp, "stone" nearer the planet's own colour
-hill = ["#7f9880", "#93a68c", "#aebfa2", "#c3d0b0", "#d8ddc1", "#ebe5d1", "#e6d8c4", "#d7c3aa", "#c3a88b", "#aa8a69", "#8c6a4b", "#6b4c34"]
+[disc.palettes]  # the first is printed first; "stone" is near the planet's own colour, "hill" the Mappa Scotlan ramp
 stone = ["#787d86", "#8b8e94", "#9fa0a2", "#b3b1ae", "#c6c2bb", "#d9d3c8", "#e1d8c9", "#dfd0ba", "#cfbca2", "#baa389", "#9f866d", "#806752"]
+hill = ["#7f9880", "#93a68c", "#aebfa2", "#c3d0b0", "#d8ddc1", "#ebe5d1", "#e6d8c4", "#d7c3aa", "#c3a88b", "#aa8a69", "#8c6a4b", "#6b4c34"]
 
 [disc.lettering]
 first = ["Pantheon Fossae", "Rachmaninoff", "Rembrandt", "Beethoven", "Tolstoj", "Kuiper", "Hokusai", "Debussy"]
