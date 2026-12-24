@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "planetmaps"
 dynamic = ["version"]
-description = "Hill-map style maps of the Moon, Mars, Pluto and other worlds"
+description = "Hill-map style maps of the Moon, Mars, Venus, Pluto and other worlds"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Daniel Williams" }]

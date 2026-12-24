@@ -12,6 +12,7 @@ self-contained interactive page drawn with D3.
 | `moon-mountains` | Summits marked by their drop (topographic prominence) |
 | `mars` | Mars in two hemispheres, in rust and in hill-map colours |
 | `mercury` | Mercury in two hemispheres, with its bright rays, in stone and hill-map colours |
+| `venus` | Venus in two hemispheres, with radar grain, the gaps in Magellan's coverage and the landers |
 | `pluto` | Pluto and Charon, saying plainly where New Horizons did not measure heights |
 
 ## Making them
@@ -33,6 +34,7 @@ settings they came from change. `planetmaps fetch <sheet>` downloads in advance.
 | Mars | 2.9 GB |
 | Mercury | 1.3 GB |
 | Pluto and Charon | 1.2 GB |
+| Venus | 0.25 GB |
 
 See [THIRD_PARTY.md](THIRD_PARTY.md) for where everything comes from.
 
@@ -59,7 +61,8 @@ planetmaps build --world my-world.toml new-world -o out   # or whatever id you g
 That gives hemispheres with relief, contours and names placed by size. It is a first pass: tune the colours,
 levels and `smallest_named_km` by eye, and check a few heights against published ones. Put the file in
 `src/planetmaps/worlds/` to ship it. `worlds/mercury.toml` shows what else settings alone can do: more palettes, bright
-ground from an image mosaic, marked places and chosen names. A sheet that needs its own choices (as Mars and Pluto do) gets a module in
+ground from an image mosaic, marked places and chosen names, and `worlds/venus.toml` shows surface texture and
+holes in the height model (`[grid] gaps = true`). A sheet that needs its own choices (as Mars and Pluto do) gets a module in
 `sheets/` and a script in `web/`.
 
 ## Style rules

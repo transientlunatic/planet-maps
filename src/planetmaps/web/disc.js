@@ -13,7 +13,8 @@
   const state = { palette: window.VARIANT || palettes[0] };
   const images = [];
 
-  const kindOf = f => f.kind === "Crater" ? "crater" : /^(Planitia|Planum|Terra|Regio)/.test(f.kind) ? "region"
+  const kindOf = f => f.kind === "Crater" ? "crater" : /^(Planitia|Planum|Terra|Regio|Tessera)/.test(f.kind) ? "region"
+    : /^Corona/.test(f.kind) ? "corona"
     : /^(Mons|Tholus|Patera)/.test(f.kind) ? "mount" : /^Facula/.test(f.kind) ? "spot" : "line";
 
   S.discs.forEach((disc, i) => {
@@ -24,8 +25,12 @@
     images.push([i, layer("base").append("image").attr("width", D).attr("height", D).attr("href", BASE[i][state.palette])]);
     if (BASE[i].rays)
       layer("rays").append("image").attr("width", D).attr("height", D).attr("href", BASE[i].rays).style("mix-blend-mode", "screen");
+    if (BASE[i].texture)
+      layer("texture").append("image").attr("width", D).attr("height", D).attr("href", BASE[i].texture)
+        .style("mix-blend-mode", S.texture.blend || "soft-light").style("opacity", S.texture.strength ?? 1);
     const lines = layer("contours").attr("fill", "none").attr("stroke", "#6d3b30");
     lines.append("path").attr("d", disc.contours).attr("stroke-width", .5).attr("opacity", .34);
+    if (BASE[i].gaps) layer("gaps").append("image").attr("width", D).attr("height", D).attr("href", BASE[i].gaps);
     layer("graticule").selectAll("path").data(disc.graticule).join("path").attr("d", d => d3.line()(d.pts))
       .attr("fill", "none").attr("stroke", "#3f5f73").attr("stroke-width", .6).attr("opacity", d => d.v === 0 ? .65 : .3);
     const figures = map.append("g").attr("class", "layer-contours");
@@ -70,11 +75,11 @@
 
     const done = new Set();
     const by = Object.fromEntries(disc.features.map(f => [f.name, f]));
-    const spotsFor = f => f.kind === "Crater" ? [...(f.r > 34 ? [[0, 4, "middle"]] : []), ...around(Math.max(f.r, 3) + 2)]
+    const spotsFor = f => f.kind === "Crater" || kindOf(f) === "corona" ? [...(f.r > 34 ? [[0, 4, "middle"]] : []), ...around(Math.max(f.r, 3) + 2)]
       : driftBy(10, 4);
     function graded(f, group, pad) {
       const kind = kindOf(f);
-      const g = kind === "crater" ? (f.d >= 300 ? 0 : f.d >= 160 ? 1 : 2) : kind === "line" ? (f.d >= 400 ? 0 : 2) : 2;
+      const g = kind === "crater" ? (f.d >= 300 ? 0 : f.d >= 160 ? 1 : 2) : kind === "line" ? (f.d >= (L.long ?? 400) ? 0 : 2) : 2;
       done.add(f.name);
       const rows = kind === "region" ? [f.name.toUpperCase()] : [f.name];
       if (!place(group, f, kind === "region" ? kind : `${kind} g${g}`, rows, spotsFor(f), 0, pad) && group === names) unplaced.push(f.name);
@@ -116,8 +121,8 @@
       const [px, py] = d3.pointer(e, frame.node()), at = discLatLon(px, py, C, disc.lat0, disc.lon0);
       if (!at) return;
       const lat = at[0], lon = ((at[1] + 180) % 360 + 360) % 360 - 180;
-      const [r, g] = gridAt(disc.grid, px / D, py / D);
-      out.textContent = `${latName(+lat.toFixed(1))} ${lonName(+lon.toFixed(1))} · ${fmt(r * 256 + g - S.offset)} m`;
+      const [r, g, b] = gridAt(disc.grid, px / D, py / D);
+      out.textContent = `${latName(+lat.toFixed(1))} ${lonName(+lon.toFixed(1))} · ${b > 127 ? S.gaps.toLowerCase() : `${fmt(r * 256 + g - S.offset)} m`}`;
     });
   });
 
@@ -137,7 +142,10 @@
   const key = (draw, label) => keyRow(svg, kx, ky + 4 + 26 * row++, draw, label);
   if (sites.some(s => s.mark === "site")) key(g => siteMark(g, 17), "Landing site");
   if (sites.some(s => s.mark === "cross")) key(g => g.append("path").attr("d", "M11,0H23M17,-6V6").attr("class", "cross"), "Reference point");
-  key(g => g.append("path").attr("class", "peak").attr("d", "M17,-7l6,11h-12z"), "Highest point; a dot marks the lowest");
+  key(g => g.append("path").attr("class", "peak").attr("d", "M17,-7l6,11h-12z"), S.discs.some(d => d.extremes.low) ? "Highest point; a dot marks the lowest" : "Highest point");
+  if (S.texture.legend) key(g => [0, 1, 2].forEach(k => g.append("rect").attr("x", k * 34 / 3).attr("width", 34 / 3)
+    .attr("y", -9).attr("height", 18).attr("fill", ["#9c9689", "#d9d0b0", "#f6efd4"][k])), S.texture.legend);
+  if (S.gaps) key(g => g.append("rect").attr("width", 34).attr("y", -9).attr("height", 18).attr("fill", "#d9d7d2").attr("stroke", "#888"), S.gaps);
   if (S.rays) key(g => g.append("rect").attr("width", 34).attr("y", -9).attr("height", 18).attr("fill", "#f7f6f2").attr("stroke", "#888"), S.rays);
 
   const km = D / (4 * S.radius), length = +(S.radius / 2.5).toPrecision(1), bx = W - 40 - Math.max(length * km, 210);
@@ -151,7 +159,8 @@
   const tools = document.getElementById("bar");
   if (tools) {
     for (const [name, label, on] of [["names", "Names", 1], ["more", "More names", 0], ["marks", "Marked places", 1],
-      ["contours", "Contours", 1], ["graticule", "Lat/long", 1], ...(S.rays ? [["rays", S.rays, 1]] : [])])
+      ["contours", "Contours", 1], ["graticule", "Lat/long", 1], ...(S.rays ? [["rays", S.rays, 1]] : []),
+      ...(BASE[0].texture ? [["texture", S.texture.label, 1]] : []), ...(S.gaps ? [["gaps", "Show data gaps", 1]] : [])])
       toggle(tools, label, on, checked => svg.selectAll(".layer-" + name).style("display", checked ? null : "none"));
     if (palettes.length > 1) {
       const sel = document.createElement("label");
