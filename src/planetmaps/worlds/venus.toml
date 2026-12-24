@@ -1,0 +1,92 @@
+# Venus.  Heights are from the Magellan altimeter mosaic, which holds planetary radius less 6051.0 km; they are
+# given here from the mean radius, 6051.8 km.  Magellan left holes, mostly in the south: they are marked.
+name = "Venus"
+radius_km = 6051.8
+
+[data.dem]
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Venus_Magellan_Topography_Global_4641m_v02.tif"
+bytes = 67142279
+[data.image]  # synthetic-aperture radar, for the grain of the surface
+url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Venus_Magellan_C3-MDIR_Global_Mosaic_2025m.tif"
+bytes = 176335453
+[data.names]
+url = "https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/VENUS_nomenclature_center_pts.zip"
+
+[grid]
+pixels_per_degree = 16
+gain = 1.0
+offset = -800  # 6051.0 km to 6051.8 km
+gaps = true
+
+[texture]  # bright to radar is rough ground: lava flows, fractures, tesserae
+label = "Radar grain"
+legend = "Grain: radar brightness (bright is rough ground)"
+surround_degrees = 6
+range = 90
+strength = 0.8
+blend = "soft-light"
+
+[[sheet]]
+id = "venus"
+recipe = "disc"
+file = "venus-two-hemispheres"
+title = "Venus in two hemispheres"
+
+[disc]
+title = "VENUS"
+subtitle = "The planet under the clouds, in two hemispheres"
+credit = "Heights and radar: Magellan, 1990–94 (USGS mosaics). Names: IAU Gazetteer. Data via USGS Astrogeology and NASA."
+datum = "Equatorial stereographic. Heights in metres from the mean radius, 6051.8 km, shown ×10 in the shading. Contours every 1000 m, and at ±500 m"
+gap_label = "No height measured"
+size = 1700
+raster = 3400
+exaggeration = 10
+# No lowest point is marked: the model's deepest pixels, near 199°E 8°N, jump by kilometres from one to the
+# next, which looks like altimeter error rather than ground.
+extremes = ["high"]
+breaks = [-3800, -1800, -1200, -800, -500, -250, 0, 300, 700, 1200, 2000, 3000, 4500, 6500, 11000]
+levels = [-3000, -2000, -1000, -500, 0, 500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]
+# 0 puts Ishtar Terra and the Venera landers on one disc; 180 has Aphrodite Terra and Atla
+discs = [{ lon = 0, label = "Centred on 0°, the Ishtar side" }, { lon = 180, label = "Centred on 180°, the Aphrodite side" }]
+sites = [
+  { name = "Venera 7", note = "1970", lat = -5.0, lon = -9.0 },
+  { name = "Venera 8", note = "1972", lat = -10.7, lon = -24.75 },
+  { name = "Venera 9", note = "1975", lat = 31.01, lon = -68.36 },
+  { name = "Venera 10", note = "1975", lat = 15.42, lon = -68.49 },
+  { name = "Venera 11", note = "1978", lat = -14.0, lon = -61.0 },
+  { name = "Venera 12", note = "1978", lat = -7.0, lon = -66.0 },
+  { name = "Venera 13", note = "1982", lat = -7.55, lon = -56.31 },
+  { name = "Venera 14", note = "1982", lat = -13.05, lon = -49.81 },
+  { name = "Vega 1", note = "1985", lat = 8.1, lon = 176.7 },
+  { name = "Vega 2", note = "1985", lat = -7.14, lon = 177.67 },
+]
+
+[disc.palettes]  # "ochre" is near the orange-brown of the Venera pictures, "hill" the Mappa Scotlan ramp
+ochre = ["#8f9088", "#a5a493", "#bbb69f", "#cdc5a8", "#dbd0ae", "#e6d9b4", "#ecdcb4", "#efd9aa", "#ecce98", "#e2bb80", "#d2a168", "#bd8555", "#a16844", "#845038", "#663a2c"]
+hill = ["#657d70", "#7f9880", "#93a68c", "#aebfa2", "#c3d0b0", "#d8ddc1", "#ebe5d1", "#e6d8c4", "#d7c3aa", "#c3a88b", "#aa8a69", "#8c6a4b", "#6b4c34", "#553a28", "#40291c"]
+
+[disc.lettering]
+long = 2000  # ridges and chasms at least this long are lettered larger
+first = ["Maxwell Montes", "Maat Mons", "Cleopatra", "Mead", "Sapas Mons", "Artemis Corona", "Diana Chasma", "Baltis Vallis"]
+notes = { "Mead" = "the largest crater" }
+printed = { crater = 90, corona = 450, line = 1500, mount = 400, spot = 0, region = 1200 }
+more = { crater = 60, corona = 200, line = 700, mount = 200, spot = 0, region = 0 }
+[disc.lettering.areas]  # name = type size
+"Ishtar Terra" = 36
+"Aphrodite Terra" = 36
+"Lada Terra" = 32
+"Lakshmi Planum" = 24
+"Beta Regio" = 26
+"Atla Regio" = 26
+"Alpha Regio" = 22
+"Ovda Regio" = 24
+"Thetis Regio" = 22
+"Eistla Regio" = 24
+"Phoebe Regio" = 22
+"Atalanta Planitia" = 26
+"Guinevere Planitia" = 28
+"Lavinia Planitia" = 24
+"Niobe Planitia" = 24
+"Sedna Planitia" = 22
+"Aino Planitia" = 24
+"Fortuna Tessera" = 18

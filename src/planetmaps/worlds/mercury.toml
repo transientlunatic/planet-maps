@@ -5,7 +5,7 @@ radius_km = 2439.4
 
 [data.dem]
 url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif"
-bytes = 530906784
+bytes = 530934581
 [data.image]
 url = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m.tif"
 bytes = 796539539

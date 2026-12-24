@@ -9,7 +9,7 @@ import rasterio
 import shapefile
 
 from planetmaps import assets, cli, worlds
-from planetmaps.grids import extremes, west_edge
+from planetmaps.grids import block_average, extremes, fill_gaps, west_edge
 from planetmaps.projection import Disc, Stereographic, TransverseMercator
 from planetmaps.sheets import disc as disc_sheet
 from planetmaps.sheets import recipe, summits
@@ -19,7 +19,7 @@ ROOT = Path(__file__).parent.parent
 
 def test_every_sheet_has_a_recipe_and_its_data():
     known = worlds.sheets()
-    assert set(known) == {"moon-apennines", "moon-near-side", "moon-seas", "moon-mountains", "mars", "mercury", "pluto"}
+    assert set(known) == {"moon-apennines", "moon-near-side", "moon-seas", "moon-mountains", "mars", "mercury", "pluto", "venus"}
     for world, sheet in known.values():
         assert hasattr(recipe(sheet["recipe"]), "build")
         assert all(spec["url"].startswith("https://") for spec in world["data"].values())
@@ -80,6 +80,19 @@ def test_where_a_mosaic_starts_is_read_from_the_file(tmp_path, lon_0, west):
         d.write(z, 1)
     assert west_edge(path) == west
     assert extremes(path, gain=0.5)["low"] == [-3.5, west + 67.5, 22.5]
+
+
+def test_holes_in_a_height_model_are_left_out_of_averages_and_filled(tmp_path):
+    z = np.full((4, 8), 10, np.int16)
+    z[0:2, 0:2] = -32768  # a whole cell missing
+    z[0, 2] = -32768      # one pixel of a cell missing
+    path = tmp_path / "holes.tif"
+    with rasterio.open(path, "w", driver="GTiff", width=8, height=4, count=1, dtype="int16", nodata=-32768) as d:
+        d.write(z, 1)
+    grid = block_average(path, 2, 4, gaps=True)
+    assert np.isnan(grid[0, 0]) and np.all(grid.ravel()[1:] == 10)
+    filled, gap = fill_gaps(grid)
+    assert gap.sum() == 1 and np.allclose(filled, 10)
 
 
 def test_features_listed_twice_are_kept_once():

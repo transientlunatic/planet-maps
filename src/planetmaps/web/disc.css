@@ -7,10 +7,12 @@
 .layer-names text.crater.g2{font:400 11px Lato;fill:#2f2a24}
 .layer-names text.line{font:italic 400 13px 'EB Garamond';letter-spacing:.04em;fill:#4a2410}
 .layer-names text.line.g0{font-size:16px}
+.layer-names text.corona{font:italic 400 12.5px 'EB Garamond';fill:#3b2716}
+.layer-names text.corona.g0{font-size:15px}
 .layer-names text.spot{font:italic 400 12px 'EB Garamond';fill:#5a3a12}
 .layer-names text .sub,.layer-marks text .sub{font:400 10.5px Lato}
 .layer-more text{font:400 10px Lato}
-.layer-more text.line,.layer-more text.spot{font:italic 400 11.5px 'EB Garamond';fill:#4a2410}
+.layer-more text.line,.layer-more text.spot,.layer-more text.corona{font:italic 400 11.5px 'EB Garamond';fill:#4a2410}
 .layer-marks text.sitename{font:700 12.5px Lato;fill:#8e1b23}
 .layer-marks text.height{font:400 11px Lato}
 .layer-marks text .sub{fill:#4a2d2d}

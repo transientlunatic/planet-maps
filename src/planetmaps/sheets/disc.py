@@ -2,7 +2,9 @@
 contours and graded names.  This is the quick way to add a world; see README.md.
 
 Only [grid], [data.dem], [data.names] and [disc] are needed.  A world may add further palettes, bright
-ground from an image mosaic ([data.image]), marked places, and names to letter large.
+ground ([rays]) or surface texture ([texture]) from an image mosaic ([data.image]), marked places, and
+names to letter large.  [grid] gaps = true says that the height model has holes: they are filled for
+drawing and covered by a layer that says so.
 """
 import json
 import math
@@ -13,20 +15,23 @@ from scipy import ndimage
 
 from .. import assets, gazetteer, relief
 from ..cache import cached
-from ..grids import block_average, extremes, sample, west_edge
+from ..grids import block_average, extremes, fill_gaps, sample, west_edge
 from ..projection import Disc, Stereographic
 from . import write_sheet
 
 
 def grid(world):
-    """Heights in metres on a global grid (rows +90 to -90), and the longitude of its first column."""
+    """Heights in metres on a global grid (rows +90 to -90), and the longitude of its first column.
+
+    Cells the model does not cover are NaN (only with [grid] gaps = true).
+    """
     spec, s = world["data"]["dem"], world["grid"]
-    ppd, gain = s.get("pixels_per_degree", 16), s.get("gain", 1.0)
+    ppd, gain, offset, gaps = s.get("pixels_per_degree", 16), s.get("gain", 1.0), s.get("offset", 0.0), s.get("gaps", False)
 
     def make(path):
-        np.save(path, block_average(assets.data(spec), 180 * ppd, 360 * ppd, gain=gain))
+        np.save(path, block_average(assets.data(spec), 180 * ppd, 360 * ppd, gain=gain, gaps=gaps) + np.float32(offset))
 
-    heights = np.load(cached(world["id"], "dem.npy", [spec["url"], ppd, gain], make))
+    heights = np.load(cached(world["id"], "dem.npy", [spec["url"], ppd, gain, offset, gaps], make))
     return heights, s["west"] if "west" in s else west_edge(assets.data(spec))
 
 
@@ -35,7 +40,26 @@ def extreme_points(world):
     spec, gain = world["data"]["dem"], world["grid"].get("gain", 1.0)
     path = cached(world["id"], "extremes.json", [spec["url"], gain],
                   lambda p: p.write_text(json.dumps(extremes(assets.data(spec), gain))))
-    return json.loads(path.read_text())
+    offset = world["grid"].get("offset", 0.0)
+    return {key: [value + offset, lon, lat] for key, (value, lon, lat) in json.loads(path.read_text()).items()}
+
+
+def texture(world):
+    """Image brightness against its wider surroundings, as a grey (128 is neutral), and its west."""
+    spec, s = world["data"]["image"], world["texture"]
+    ppd = world["grid"].get("pixels_per_degree", 16)
+
+    def make(path):
+        a = block_average(assets.data(spec), 180 * ppd, 360 * ppd, band=s.get("band", 1), gaps=True)
+        step = 4
+        seen = np.isfinite(a)
+        total, weight = (ndimage.gaussian_filter(v[::step, ::step], s["surround_degrees"] * ppd / step, mode=("nearest", "wrap"))
+                         for v in (np.where(seen, a, 0), seen.astype(np.float32)))
+        surround = ndimage.zoom(total / np.maximum(weight, 1e-6), step, order=1)[:a.shape[0], :a.shape[1]]
+        out = np.where(seen, 128 + 127 * np.clip((a - surround) / s["range"], -1, 1), 128)
+        np.save(path, out.astype(np.float32))
+
+    return np.load(cached(world["id"], "texture.npy", [spec["url"], ppd, s], make)), west_edge(assets.data(spec))
 
 
 def bright_ground(world):
@@ -72,7 +96,9 @@ def build(world, sheet, work):
     n, size = style.get("raster", 3400), style.get("size", 1700)
     palettes = style.get("palettes") or {"hill": style["colours"]}
     heights, west = grid(world)
+    heights, gap = fill_gaps(heights)
     bright = bright_ground(world) if "rays" in world else None
+    grain = texture(world) if "texture" in world else None
     ends = extreme_points(world)
     records = unique(gazetteer.records(world["data"]["names"]))
     centres = [Stereographic(d.get("lat", 0), d["lon"], radius) for d in style["discs"]]
@@ -93,6 +119,18 @@ def build(world, sheet, work):
             ray = sample(bright[0], lon, lat, bright[1]) * (rho <= 1) * world["rays"].get("strength", .7)
             files["rays"] = work / f"disc{i}_rays.jpg"
             Image.fromarray((ray * 255).astype(np.uint8)).resize((n // 2, n // 2), Image.BOX).save(files["rays"], quality=86)
+        if grain:
+            a = sample(grain[0], lon, lat, grain[1])
+            a[rho > 1] = 128
+            files["texture"] = work / f"disc{i}_texture.jpg"
+            Image.fromarray(a.astype(np.uint8)).save(files["texture"], quality=80)
+        hole = None
+        if gap.any():
+            hole = (sample(gap.astype(np.float32), lon, lat, west) > .5) & (rho <= 1)
+            veil = np.zeros((n, n, 4), np.uint8)
+            veil[hole] = (*relief.rgb(style.get("gap_colour", "#d9d7d2")), 235)
+            files["gaps"] = work / f"disc{i}_gaps.png"
+            Image.fromarray(veil).resize((n // 2, n // 2), Image.BOX).save(files["gaps"])
         del x, y, lon, lat
         res = 2 * stereo.limb / n
         _, light = relief.disc_light(dem, res * 1000, (1 + rho ** 2, style.get("exaggeration", 3.0)), .8, .8)
@@ -102,7 +140,8 @@ def build(world, sheet, work):
             files[name] = work / f"disc{i}_{name}.jpg"
             relief.save_jpg(img, files[name], 86)
         files["heights"] = work / f"disc{i}_heights.png"
-        relief.heights_png(dem[::4, ::4], files["heights"], offset=style.get("height_offset", 20000))
+        relief.heights_png(dem[::4, ::4], files["heights"], offset=style.get("height_offset", 20000),
+                           flag=None if hole is None else hole[::4, ::4] * np.uint8(255))
         base.append(files)
 
         smooth = np.ma.masked_array(ndimage.gaussian_filter(dem, 3.0), rho > 1 - 2 / n)
@@ -121,7 +160,7 @@ def build(world, sheet, work):
                 sites.append(dict(name=s["name"], note=s.get("note", ""), mark=s.get("mark", "site"), x=px, y=py))
         marks = {}
         for key, (h, lon_, lat_) in ends.items():
-            if onto(lon_, lat_) == i:
+            if key in style.get("extremes", ["low", "high"]) and onto(lon_, lat_) == i:
                 px, py = disc.point(lon_, lat_)
                 marks[key] = dict(h=math.floor(h + .5), x=px, y=py)
         lon0 = stereo.lon0
@@ -136,6 +175,7 @@ def build(world, sheet, work):
                 offset=style.get("height_offset", 20000), title=style["title"], subtitle=style.get("subtitle", ""),
                 datum=style.get("datum", f"Heights in metres from a sphere of radius {radius} km"),
                 credit=style["credit"], rays=world.get("rays", {}).get("label", ""),
+                texture=world.get("texture", {}), gaps=style.get("gap_label", "Not measured") if gap.any() else "",
                 lettering=style.get("lettering", {}))
     write_sheet(work, data)
     variants = {name: "" if k == 0 else f"-{name}" for k, name in enumerate(palettes)}

@@ -5,8 +5,12 @@ from rasterio.windows import Window
 from scipy import ndimage
 
 
-def block_average(path, rows, cols, window=None, gain=1.0, band=1):
-    """Average a raster (or the window (x0, width) of it) down to rows x cols."""
+def block_average(path, rows, cols, window=None, gain=1.0, band=1, gaps=False):
+    """Average a raster (or the window (x0, width) of it) down to rows x cols.
+
+    With `gaps`, the file's no-data pixels are left out of the averages, and a cell that is mostly
+    no-data is NaN.
+    """
     with rasterio.open(path) as d:
         x0, width = window(d.width) if window else (0, d.width)
         out = np.empty((rows, cols), np.float32)
@@ -15,9 +19,18 @@ def block_average(path, rows, cols, window=None, gain=1.0, band=1):
         for i in range(0, rows, 64):
             top, bottom = ey[i], ey[min(i + 64, rows)]
             a = d.read(band, window=Window(x0, top, width, bottom - top)).astype(np.float32)
+            valid = a != d.nodata if gaps else None
+            if gaps:
+                a[~valid] = 0
             for j in range(min(64, rows - i)):
-                strip = a[ey[i + j] - top: ey[i + j + 1] - top].mean(0)
-                out[i + j] = np.add.reduceat(strip, ex[:-1]) / np.diff(ex)
+                pick = slice(ey[i + j] - top, ey[i + j + 1] - top)
+                if not gaps:
+                    out[i + j] = np.add.reduceat(a[pick].mean(0), ex[:-1]) / np.diff(ex)
+                    continue
+                total = np.add.reduceat(a[pick].sum(0, dtype=np.float64), ex[:-1])
+                count = np.add.reduceat(valid[pick].sum(0, dtype=np.int64), ex[:-1])
+                full = (pick.stop - pick.start) * np.diff(ex)
+                out[i + j] = np.where(2 * count >= full, total / np.maximum(count, 1), np.nan)
     return out * gain
 
 
@@ -48,6 +61,21 @@ def extremes(path, gain=1.0):
                 here = [float(a[r, c]) * gain, west + (c + .5) * 360 / d.width, 90 - (top + r + .5) * 180 / d.height]
                 found[key] = better(found.get(key, here), here)
     return found
+
+
+def fill_gaps(grid, smooth=6):
+    """Fill the NaN cells of a global grid from their nearest neighbours, softened.  Returns (filled, gap)."""
+    gap = np.isnan(grid)
+    if not gap.any():
+        return grid, gap
+    # pad in longitude so that a gap across the first column is filled from both sides
+    pad = grid.shape[1] // 8
+    wide, hole = (np.pad(a, ((0, 0), (pad, pad)), mode="wrap") for a in (grid, gap))
+    near = ndimage.distance_transform_edt(hole, return_distances=False, return_indices=True)
+    wide = wide[tuple(near)]
+    soft = ndimage.gaussian_filter(wide, smooth)
+    out = np.where(hole, soft, wide)[:, pad:-pad].astype(np.float32)
+    return out, gap
 
 
 def sample(grid, lon, lat, west=-180, order=1):
