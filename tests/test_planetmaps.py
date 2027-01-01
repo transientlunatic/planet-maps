@@ -19,7 +19,7 @@ ROOT = Path(__file__).parent.parent
 
 def test_every_sheet_has_a_recipe_and_its_data():
     known = worlds.sheets()
-    assert set(known) == {"moon-apennines", "moon-near-side", "moon-seas", "moon-mountains", "mars", "mercury", "pluto", "venus"}
+    assert set(known) == {"moon", "moon-hemispheres-seas", "moon-apennines", "moon-near-side", "moon-seas", "moon-mountains", "mars", "mercury", "pluto", "venus"}
     for world, sheet in known.values():
         assert hasattr(recipe(sheet["recipe"]), "build")
         assert all(spec["url"].startswith("https://") for spec in world["data"].values())

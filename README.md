@@ -6,6 +6,8 @@ self-contained interactive page drawn with D3.
 
 | Sheet | What it is |
 | --- | --- |
+| `moon` | The whole Moon in two hemispheres, near side and far side, with the dark lava plains tinted as seas |
+| `moon-hemispheres-seas` | Both hemispheres with water lying level with the Moon's own gravity |
 | `moon-apennines` | Montes Apenninus and the Apollo 15 country, at full resolution |
 | `moon-near-side` | The near side, with the dark lava plains tinted as seas |
 | `moon-seas` | "The Moon with seas": water lying level with the Moon's own gravity, with a level slider |
@@ -30,7 +32,7 @@ settings they came from change. `planetmaps fetch <sheet>` downloads in advance.
 
 | World | Download |
 | --- | --- |
-| Moon near side, seas, mountains | 14.6 GB (`moon-apennines` alone reads only the window it needs) |
+| Moon hemispheres, near side, seas, mountains | 14.6 GB (`moon-apennines` alone reads only the window it needs) |
 | Mars | 2.9 GB |
 | Mercury | 1.3 GB |
 | Pluto and Charon | 1.2 GB |

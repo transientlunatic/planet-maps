@@ -14,6 +14,32 @@ url = "https://asc-planetarynames-data.s3.us-west-2.amazonaws.com/MOON_nomenclat
 url = "https://raw.githubusercontent.com/llnl/SSAPy-Data/787e7272c52287c10fb6e844cdad85ebe15f711d/src/ssapy_data/data/ssapy/gggrx_1200a_sha.tab"
 bytes = 88059844
 
+[grid]  # the two-hemisphere sheets
+pixels_per_degree = 16
+gain = 0.5
+
+[[sheet]]
+id = "moon"
+recipe = "disc"
+file = "moon-two-hemispheres"
+title = "The Moon in two hemispheres"
+seas = "lava"
+
+[[sheet]]
+id = "moon-hemispheres-seas"
+recipe = "disc"
+file = "moon-two-hemispheres-gravity-sea"
+title = "The Moon with seas, in two hemispheres"
+seas = "gravity"
+level = -1250  # sea level, metres from the equipotential
+[sheet.disc]
+title = "THE MOON WITH SEAS"
+subtitle = "An imaginary Moon, with water to \u22121250 m"
+sea_label = "Below sea level"
+extremes = []
+credit = "Heights: LRO LOLA. Gravity: GRAIL GRGM1200A to degree 360, with rotation and the Earth tide. Names: IAU Gazetteer. Data via USGS Astrogeology and NASA."
+datum = "Equatorial stereographic. Heights in metres above a surface of equal gravity potential, shown ×3 in the shading. Contours every 1000 m"
+
 [[sheet]]
 id = "moon-apennines"
 recipe = "apennines"
@@ -92,3 +118,44 @@ curves = [
   { text = "MARE VAPORUM", cls = "sea", pts = [[1.6, 13.3], [4.1, 13.8], [6.8, 13.4]] },
   { text = "SINUS AESTUUM", cls = "sea small", pts = [[-10.8, 12.9], [-8.4, 13.3], [-6.0, 12.8]] },
 ]
+
+# ---- the two-hemisphere sheets ----
+[disc]
+title = "THE MOON"
+subtitle = "Near side and far side"
+credit = "Heights: LRO LOLA. Mare outlines: from LRO camera (WAC) brightness and terrain smoothness, approximate. Names: IAU Gazetteer. Data via USGS Astrogeology and NASA."
+datum = "Equatorial stereographic. Heights in metres from a sphere of radius 1737.4 km, shown ×3 in the shading. Contours every 1000 m"
+size = 1700
+raster = 3400
+exaggeration = 3
+breaks = [-9000, -4800, -3000, -2200, -1600, -900, -100, 700, 1500, 2400, 3500, 5500, 9000]
+levels = [-8000, -7000, -6000, -5000, -4000, -3000, -2000, -1000, 0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]
+discs = [{ lon = 0, label = "The near side" }, { lon = 180, label = "The far side" }]
+sites = [
+  { name = "Apollo 11", lat = 0.67416, lon = 23.47314 },
+  { name = "Apollo 12", lat = -3.0128, lon = -23.4219 },
+  { name = "Apollo 14", lat = -3.64589, lon = -17.47194 },
+  { name = "Apollo 15", lat = 26.13239, lon = 3.6333 },
+  { name = "Apollo 16", lat = -8.9734, lon = 15.5011 },
+  { name = "Apollo 17", lat = 20.1911, lon = 30.7723 },
+  { name = "Luna 9", lat = 7.08, lon = -64.37 },
+  { name = "Luna 16", lat = -0.5137, lon = 56.3638 },
+  { name = "Luna 17", lat = 38.23764, lon = -35.00163 },
+  { name = "Luna 24", lat = 12.7142, lon = 62.2129 },
+  { name = "Chang’e 3", lat = 44.1214, lon = -19.5117 },
+  { name = "Chang’e 5", lat = 43.06, lon = -51.92 },
+  { name = "Chang’e 4", lat = -45.457, lon = 177.588 },
+  { name = "Chang’e 6", lat = -41.6385, lon = -153.9852 },
+]
+
+[disc.rename]
+"d Alembert" = "d’Alembert"
+"Mandel shtam" = "Mandel’shtam"
+
+[disc.palettes]  # the near-side sheet's tints
+hill = ["#93a68c", "#aebfa2", "#c3d0b0", "#d3d9c0", "#e6e2d0", "#e4dbce", "#d6c9bb", "#c2ae9b", "#ab9178", "#93745a", "#7b5b42", "#664731", "#4c3326"]
+
+[disc.lettering]
+first = ["Copernicus", "Tycho", "Kepler", "Aristarchus", "Plato", "Clavius", "Tsiolkovskiy", "Korolev", "Hertzsprung", "Apollo"]
+printed = { crater = 120, sea = 0, lake = 250, range = 150, mount = 100000, line = 300, spot = 0, region = 300 }
+more = { crater = 70, lake = 0, range = 0, mount = 40, line = 120, spot = 0, region = 0 }
