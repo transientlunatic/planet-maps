@@ -15,6 +15,8 @@
 
   const kindOf = f => f.kind === "Crater" ? "crater" : /^(Planitia|Planum|Terra|Regio|Tessera)/.test(f.kind) ? "region"
     : /^Corona/.test(f.kind) ? "corona"
+    : /^(Mare|Oceanus)/.test(f.kind) ? "sea" : /^(Sinus|Lacus|Palus)/.test(f.kind) ? "lake"
+    : f.name.startsWith("Montes ") ? "range"  // lunar ranges: Montes Apenninus and the like
     : /^(Mons|Tholus|Patera)/.test(f.kind) ? "mount" : /^Facula/.test(f.kind) ? "spot" : "line";
 
   S.discs.forEach((disc, i) => {
@@ -28,6 +30,8 @@
     if (BASE[i].texture)
       layer("texture").append("image").attr("width", D).attr("height", D).attr("href", BASE[i].texture)
         .style("mix-blend-mode", S.texture.blend || "soft-light").style("opacity", S.texture.strength ?? 1);
+    if (disc.coast)
+      layer("seas").append("path").attr("d", disc.coast).attr("fill", "none").attr("stroke", "#4f7f9b").attr("stroke-width", .7);
     const lines = layer("contours").attr("fill", "none").attr("stroke", "#6d3b30");
     lines.append("path").attr("d", disc.contours).attr("stroke-width", .5).attr("opacity", .34);
     if (BASE[i].gaps) layer("gaps").append("image").attr("width", D).attr("height", D).attr("href", BASE[i].gaps);
@@ -81,8 +85,9 @@
       const kind = kindOf(f);
       const g = kind === "crater" ? (f.d >= 300 ? 0 : f.d >= 160 ? 1 : 2) : kind === "line" ? (f.d >= (L.long ?? 400) ? 0 : 2) : 2;
       done.add(f.name);
-      const rows = kind === "region" ? [f.name.toUpperCase()] : [f.name];
-      if (!place(group, f, kind === "region" ? kind : `${kind} g${g}`, rows, spotsFor(f), 0, pad) && group === names) unplaced.push(f.name);
+      const caps = kind === "region" || kind === "range";
+      const rows = caps ? [f.name.toUpperCase()] : [f.name];
+      if (!place(group, f, caps ? kind : `${kind} g${g}`, rows, spotsFor(f), 0, pad) && group === names) unplaced.push(f.name);
     }
     // the features chosen for this world, then its plains, then everything else by size
     for (const name of L.first) if (by[name]) {
@@ -94,6 +99,14 @@
       const words = name.toUpperCase().split(" ");
       done.add(name);
       if (!place(names, by[name], "area", size > 22 ? words : [words.join(" ")], driftBy(size * .7, 6), size)) unplaced.push(name);
+    }
+    // seas: spaced capitals sized to the sea, two lines if large
+    for (const f of disc.features.filter(f => kindOf(f) === "sea").sort((a, b) => b.d - a.d)) {
+      if (done.has(f.name)) continue;
+      const size = f.d > 1500 ? 28 : f.d > 900 ? 24 : f.d > 500 ? 19 : f.d > 300 ? 15 : 12;
+      const words = f.name.toUpperCase().split(" ");
+      done.add(f.name);
+      if (!place(names, f, "sea", f.d > 250 && words.length > 1 ? words : [words.join(" ")], driftBy(size, 4), size)) unplaced.push(f.name);
     }
     const bySize = (list, min) => list.filter(f => !done.has(f.name) && f.d >= (min[kindOf(f)] ?? 0)).sort((a, b) => b.d - a.d);
     bySize(disc.features.filter(f => kindOf(f) === "region"), L.printed).forEach(f => graded(f, names, 2));
@@ -142,9 +155,10 @@
   const key = (draw, label) => keyRow(svg, kx, ky + 4 + 26 * row++, draw, label);
   if (sites.some(s => s.mark === "site")) key(g => siteMark(g, 17), "Landing site");
   if (sites.some(s => s.mark === "cross")) key(g => g.append("path").attr("d", "M11,0H23M17,-6V6").attr("class", "cross"), "Reference point");
-  key(g => g.append("path").attr("class", "peak").attr("d", "M17,-7l6,11h-12z"), S.discs.some(d => d.extremes.low) ? "Highest point; a dot marks the lowest" : "Highest point");
+  if (S.discs.some(d => d.extremes.high)) key(g => g.append("path").attr("class", "peak").attr("d", "M17,-7l6,11h-12z"), S.discs.some(d => d.extremes.low) ? "Highest point; a dot marks the lowest" : "Highest point");
   if (S.texture.legend) key(g => [0, 1, 2].forEach(k => g.append("rect").attr("x", k * 34 / 3).attr("width", 34 / 3)
     .attr("y", -9).attr("height", 18).attr("fill", ["#9c9689", "#d9d0b0", "#f6efd4"][k])), S.texture.legend);
+  if (S.seas) key(g => g.append("rect").attr("width", 34).attr("y", -9).attr("height", 18).attr("fill", "#aec6d3").attr("stroke", "#4f7f9b"), S.seas);
   if (S.gaps) key(g => g.append("rect").attr("width", 34).attr("y", -9).attr("height", 18).attr("fill", "#d9d7d2").attr("stroke", "#888"), S.gaps);
   if (S.rays) key(g => g.append("rect").attr("width", 34).attr("y", -9).attr("height", 18).attr("fill", "#f7f6f2").attr("stroke", "#888"), S.rays);
 
@@ -157,7 +171,14 @@
 
   d3.selectAll(".layer-more").style("display", "none");
   const tools = document.getElementById("bar");
+  let wet = true;
+  const paintBase = () => images.forEach(([i, im]) => im.attr("href", BASE[i][state.palette + (wet ? "" : "_dry")]));
   if (tools) {
+    if (S.seas) toggle(tools, "Seas", 1, checked => {
+      wet = checked;
+      svg.selectAll(".layer-seas").style("display", wet ? null : "none");
+      paintBase();
+    });
     for (const [name, label, on] of [["names", "Names", 1], ["more", "More names", 0], ["marks", "Marked places", 1],
       ["contours", "Contours", 1], ["graticule", "Lat/long", 1], ...(S.rays ? [["rays", S.rays, 1]] : []),
       ...(BASE[0].texture ? [["texture", S.texture.label, 1]] : []), ...(S.gaps ? [["gaps", "Show data gaps", 1]] : [])])
@@ -168,7 +189,7 @@
       for (const p of palettes) sel.lastChild.append(new Option(p[0].toUpperCase() + p.slice(1), p));
       sel.lastChild.onchange = e => {
         state.palette = e.target.value;
-        images.forEach(([i, im]) => im.attr("href", BASE[i][state.palette]));
+        paintBase();
         paintKey();
       };
       tools.append(sel);

@@ -69,7 +69,8 @@ function discDegrees(frame, graticule, C, D, top, bottom) {
   deg(C, -top, "90°N"); deg(C, D + bottom, "90°S");
   for (const g of graticule.filter(g => g.kind === "lon")) {
     const mid = g.pts[(g.pts.length - 1) / 2];
-    deg(mid[0], mid[1] - 4, lonName(g.v), "deg eq");
+    const v = ((g.v % 360) + 540) % 360 - 180;  // a disc centred on 180 runs past it
+    deg(mid[0], mid[1] - 4, v === -180 ? "180°" : lonName(v), "deg eq");
   }
 }
 

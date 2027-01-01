@@ -3,7 +3,9 @@ contours and graded names.  This is the quick way to add a world; see README.md.
 
 Only [grid], [data.dem], [data.names] and [disc] are needed.  A world may add further palettes, bright
 ground ([rays]) or surface texture ([texture]) from an image mosaic ([data.image]), marked places, and
-names to letter large.  [grid] gaps = true says that the height model has holes: they are filled for
+names to letter large.  The Moon's sheets also draw seas: `seas = "lava"` on a sheet tints the dark, smooth
+plains found in [data.wac], and `seas = "gravity"` floods everything below `level` metres from the
+equipotential of [data.gravity].  A sheet may override any of [disc] with a `disc` table.  [grid] gaps = true says that the height model has holes: they are filled for
 drawing and covered by a layer that says so.
 """
 import json
@@ -19,6 +21,9 @@ from ..grids import block_average, extremes, fill_gaps, sample, west_edge
 from ..projection import Disc, Stereographic
 from . import write_sheet
 
+# water tints by height, as on the Moon's near-side sheet
+SEA = [(-6000, "#94aec0"), (-3000, "#a9c3d1"), (-1000, "#bfd3dc"), (1000, "#ccdbe0")]
+
 
 def grid(world):
     """Heights in metres on a global grid (rows +90 to -90), and the longitude of its first column.
@@ -33,6 +38,37 @@ def grid(world):
 
     heights = np.load(cached(world["id"], "dem.npy", [spec["url"], ppd, gain, offset, gaps], make))
     return heights, s["west"] if "west" in s else west_edge(assets.data(spec))
+
+
+def lava_seas(world, heights, west):
+    """The Moon's dark, smooth plains on the global height grid: 0 to 1."""
+    from .nearside import mare_mask
+
+    spec, ppd = world["data"]["wac"], world["grid"].get("pixels_per_degree", 16)
+    if ppd != 16 or west != -180 or west_edge(assets.data(spec)) != -180:
+        raise ValueError("lava seas are found on 16 pixels per degree grids starting at 180 W")
+
+    def make(path):
+        albedo = block_average(assets.data(spec), 180 * ppd, 360 * ppd)
+        pad = 256  # so that a plain across 180 degrees is not cut in two
+        wrap = [np.pad(a, ((0, 0), (pad, pad)), mode="wrap") for a in (heights, albedo)]
+        np.save(path, mare_mask(*wrap)[:, pad:-pad])
+
+    return np.load(cached(world["id"], "seas.npy", [world["data"]["dem"]["url"], spec["url"], ppd], make))
+
+
+def equipotential(world, lmax=360):
+    """The selenoid on the global height grid (16 pixels per degree, starting at 180 W)."""
+    spec = world["data"]["gravity"]
+
+    def make(path):
+        from .selenoid import selenoid
+
+        fine = selenoid(assets.data(spec), lmax, globe=True)  # 32 pixels per degree
+        rows, cols = fine.shape
+        np.save(path, fine.reshape(rows // 2, 2, cols // 2, 2).mean((1, 3)))
+
+    return np.load(cached(world["id"], "selenoid_globe.npy", [spec["url"], lmax, 16], make))
 
 
 def extreme_points(world):
@@ -92,14 +128,20 @@ def unique(records):
 
 
 def build(world, sheet, work):
-    radius, style = world["radius_km"], world["disc"]
+    radius, style = world["radius_km"], world["disc"] | sheet.get("disc", {})
+    seas, level = sheet.get("seas"), sheet.get("level")
     n, size = style.get("raster", 3400), style.get("size", 1700)
     palettes = style.get("palettes") or {"hill": style["colours"]}
     heights, west = grid(world)
     heights, gap = fill_gaps(heights)
+    if seas == "gravity":
+        if world["grid"].get("pixels_per_degree", 16) != 16 or west != -180:
+            raise ValueError("gravity seas need a 16 pixels per degree grid starting at 180 W")
+        heights = heights - equipotential(world)
+    lava = lava_seas(world, heights, west) if seas == "lava" else None
     bright = bright_ground(world) if "rays" in world else None
     grain = texture(world) if "texture" in world else None
-    ends = extreme_points(world)
+    ends = extreme_points(world) if style.get("extremes", ["low", "high"]) else {}
     records = unique(gazetteer.records(world["data"]["names"]))
     centres = [Stereographic(d.get("lat", 0), d["lon"], radius) for d in style["discs"]]
     # each feature goes on the disc it is nearest the middle of
@@ -131,14 +173,26 @@ def build(world, sheet, work):
             veil[hole] = (*relief.rgb(style.get("gap_colour", "#d9d7d2")), 235)
             files["gaps"] = work / f"disc{i}_gaps.png"
             Image.fromarray(veil).resize((n // 2, n // 2), Image.BOX).save(files["gaps"])
-        del x, y, lon, lat
         res = 2 * stereo.limb / n
         _, light = relief.disc_light(dem, res * 1000, (1 + rho ** 2, style.get("exaggeration", 3.0)), .8, .8)
+        mare, coast = None, ""
+        if lava is not None:
+            mare = np.clip((sample(lava, lon, lat, west) - .5) * 2.5 + .5, 0, 1)  # crisp, but antialiased, shore
+        del x, y, lon, lat
+        if lava is None and level is not None:
+            mare = ndimage.gaussian_filter((dem < level).astype(np.float32), .8)
+        if mare is not None:
+            coast = relief.outlines(np.where(rho > 1 - 2 / n, 0, mare), size / n, .5, 12, .35)
         for name, colours in palettes.items():
-            img = np.clip(relief.ramp(dem, list(zip(style["breaks"], colours))) * light, 0, 255)
-            img[rho > 1] = relief.PAPER
-            files[name] = work / f"disc{i}_{name}.jpg"
-            relief.save_jpg(img, files[name], 86)
+            tint = relief.ramp(dem, list(zip(style["breaks"], colours)))
+            grounds = [(name, tint)]
+            if mare is not None:  # with and without the water, so that the page can hide it
+                grounds = [(name, tint + (relief.ramp(dem, SEA) - tint) * mare[..., None]), (f"{name}_dry", tint)]
+            for key, ground in grounds:
+                img = np.clip(ground * light, 0, 255)
+                img[rho > 1] = relief.PAPER
+                files[key] = work / f"disc{i}_{key}.jpg"
+                relief.save_jpg(img, files[key], 86)
         files["heights"] = work / f"disc{i}_heights.png"
         relief.heights_png(dem[::4, ::4], files["heights"], offset=style.get("height_offset", 20000),
                            flag=None if hole is None else hole[::4, ::4] * np.uint8(255))
@@ -148,10 +202,11 @@ def build(world, sheet, work):
         parts, labels = relief.trace(smooth, size / n, style["levels"], 30, 80, 60, 480)
         feats = []
         for r, where in zip(records, nearest):
-            if where != i or disc.angle(r["lon"], r["lat"]) > 89 or r["kind"] == "Satellite Feature" or r["kind"].startswith("Albedo"):
+            if where != i or disc.angle(r["lon"], r["lat"]) > 89 or r["kind"] == "Satellite Feature" or r["kind"].startswith(("Albedo", "Landing site")):
                 continue
             px, py = disc.point(r["lon"], r["lat"])
-            feats.append(dict(name=r["name"], kind=r["kind"], d=round(r["diameter"], 1), x=px, y=py,
+            name = style.get("rename", {}).get(r["name"], r["name"])  # where the gazetteer's plain spelling drops a mark
+            feats.append(dict(name=name, kind=r["kind"], d=round(r["diameter"], 1), x=px, y=py,
                               r=disc.radius_on_page(r["lon"], r["lat"], r["diameter"])))
         sites = []
         for s in style.get("sites", []):
@@ -166,7 +221,7 @@ def build(world, sheet, work):
         lon0 = stereo.lon0
         graticule = (disc.graticule(range(-60, 90, 30), [lon0 + v for v in (-60, -30, 0, 30, 60)]) if stereo.lat0 == 0
                      else disc.graticule_oblique())
-        discs.append(dict(lat0=stereo.lat0, lon0=lon0, label=spec.get("label", ""),
+        discs.append(dict(coast=coast, lat0=stereo.lat0, lon0=lon0, label=spec.get("label", ""),
                           contours="".join(d for level, d in parts if level != 0),
                           zero="".join(d for level, d in parts if level == 0),
                           clabels=labels, graticule=graticule, features=feats, sites=sites, extremes=marks))
@@ -176,7 +231,8 @@ def build(world, sheet, work):
                 datum=style.get("datum", f"Heights in metres from a sphere of radius {radius} km"),
                 credit=style["credit"], rays=world.get("rays", {}).get("label", ""),
                 texture=world.get("texture", {}), gaps=style.get("gap_label", "Not measured") if gap.any() else "",
-                lettering=style.get("lettering", {}))
+                lettering=style.get("lettering", {}),
+                seas=style.get("sea_label", "Mare (dark, smooth lava)" if seas == "lava" else "Below sea level") if seas else "")
     write_sheet(work, data)
     variants = {name: "" if k == 0 else f"-{name}" for k, name in enumerate(palettes)}
     return dict(script="disc", style="disc", constants=dict(SHEET=data, BASE=base), variants=variants)

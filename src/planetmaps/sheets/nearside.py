@@ -39,7 +39,11 @@ def resample(grid, stereo, size=N):
 
 def sea_mask(dem, wac):
     """Mare = dark and smooth.  Returns a field on the input grid, mare where > 0.5."""
-    d, w = dem[::2, ::2], wac[::2, ::2]  # about 1.9 km
+    return ndimage.zoom(mare_mask(dem[::2, ::2], wac[::2, ::2]), 2, order=1)
+
+
+def mare_mask(d, w):
+    """The mask itself, on grids of PPD / 2 pixels per degree (about 1.9 km) running from +90 to -90."""
     rough = ndimage.uniform_filter(np.abs(d - ndimage.uniform_filter(d, 7)), 9)
     rough = ndimage.gaussian_filter(rough, 4)
     albedo = ndimage.gaussian_filter(w, 3)
@@ -54,8 +58,7 @@ def sea_mask(dem, wac):
     # Near the poles the low Sun makes shadowed ground look as dark as lava.
     lat = 90 - (np.arange(mask.shape[0]) + .5) * 2 / PPD
     mask[np.abs(lat) > 68] = False
-    soft = ndimage.gaussian_filter(mask.astype(np.float32), 1.5)
-    return ndimage.zoom(soft, 2, order=1)
+    return ndimage.gaussian_filter(mask.astype(np.float32), 1.5)
 
 
 def base_images(dem, mare, stereo, work, slider=False):
